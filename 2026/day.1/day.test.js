@@ -24,21 +24,12 @@ describe('2026.1 puzzles', () => {
     });
 });
 
+const multiply = (acc, item) => acc * Number(item.key);
 const multiplyFirstIds = (n, ids) => {
-    const array = sortTheParts(ids);
-    let multiply = 1;
-    for (let i = 0; i < n; i++) {
-        multiply *= Number(array[i].key);
-    }
-    return multiply;
+    return sortTheParts(ids).slice(0, n).reduce(multiply, 1);
 };
 const multiplyLastIds = (n, ids) => {
-    const array = sortTheParts(ids);
-    let multiply = 1;
-    for (let i = array.length - n; i < array.length; i++) {
-        multiply *= Number(array[i].key);
-    }
-    return multiply;
+    return sortTheParts(ids).slice(-n).reduce(multiply, 1);
 };
 const sortTheParts = (ids) => {
     const counts = ids.reduce((acc, id) => {
