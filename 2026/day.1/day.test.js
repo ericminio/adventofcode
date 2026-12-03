@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import { lines } from '../../support/index.js';
+import { arrayOfCounts } from '../utils.js';
 
 describe('2026.1 puzzles', () => {
     const incoming = lines(new URL('./incoming.txt', import.meta.url));
@@ -32,14 +33,7 @@ const multiplyLastIds = (n, ids) => {
     return sortTheParts(ids).slice(-n).reduce(multiply, 1);
 };
 const sortTheParts = (ids) => {
-    const counts = ids.reduce((acc, id) => {
-        acc[id] = (acc[id] || 0) + 1;
-        return acc;
-    }, {});
-    const array = Object.entries(counts).reduce((acc, [key, count]) => {
-        acc.push({ key, count: Number(count) });
-        return acc;
-    }, []);
+    const array = arrayOfCounts(ids);
     array.sort((a, b) => b.count - a.count);
     return array;
 };
