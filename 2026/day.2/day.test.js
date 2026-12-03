@@ -33,31 +33,19 @@ const distance = (from, to, pattern) => {
     const indexFrom = pattern.indexOf(from);
     const indexTo = pattern.indexOf(to);
     let d = indexTo - indexFrom;
-    if (d <= 0) {
-        d += pattern.length;
-    }
-    return d;
+    return d <= 0 ? d + pattern.length : d;
 };
 const totalDistance = (input) => {
-    let total = 0;
-    const waypoints = input.split('');
-    let currentPositionInPattern = 0;
-
-    for (const waypoint of waypoints) {
-        const indexInPattern = pattern.indexOf(waypoint);
-        let d = indexInPattern - currentPositionInPattern;
-        if (d <= 0) {
-            d += pattern.length;
-        }
-        total += d;
-        currentPositionInPattern = indexInPattern;
-    }
-
-    return total;
+    let current = 'r';
+    return input.split('').reduce((acc, waypoint) => {
+        acc += distance(current, waypoint, pattern);
+        current = waypoint;
+        return acc;
+    }, 0);
 };
 const maximize = (input) => {
     const newPath = [];
-    let currentWaypoint = 'r';
+    let current = 'r';
     const counts = input.split('').reduce((acc, id) => {
         acc[id] = (acc[id] || 0) + 1;
         return acc;
@@ -71,13 +59,13 @@ const maximize = (input) => {
         return {
             key,
             count,
-            distance: distance(currentWaypoint, key, pattern),
+            distance: distance(current, key, pattern),
         };
     });
     distances.sort((a, b) => b.distance - a.distance);
     while (distances.length > 0) {
-        currentWaypoint = distances[0].key;
-        newPath.push(currentWaypoint);
+        current = distances[0].key;
+        newPath.push(current);
         distances[0].count--;
         if (distances[0].count === 0) {
             distances = distances.slice(1);
@@ -86,7 +74,7 @@ const maximize = (input) => {
             return {
                 key,
                 count,
-                distance: distance(currentWaypoint, key, pattern),
+                distance: distance(current, key, pattern),
             };
         });
         distances.sort((a, b) => b.distance - a.distance);
