@@ -7,10 +7,10 @@ describe('2026.2 puzzles', () => {
 
     describe('Starting at a red waypoint, what distance would the program cause the robot to travel?', () => {
         it('has a lead', () => {
-            assert.equal(maxdistance('obbvb'), 16);
+            assert.equal(totalDistance('obbvb'), 16);
         });
         it('is solved', () => {
-            assert.equal(maxdistance(incoming), 3960);
+            assert.equal(totalDistance(incoming), 3960);
         });
     });
     describe('What distance would the rearranged program cause the robot to travel?', () => {
@@ -29,7 +29,16 @@ describe('2026.2 puzzles', () => {
 });
 
 const pattern = 'roygbv';
-const maxdistance = (input) => {
+const distance = (from, to, pattern) => {
+    const indexFrom = pattern.indexOf(from);
+    const indexTo = pattern.indexOf(to);
+    let d = indexTo - indexFrom;
+    if (d <= 0) {
+        d += pattern.length;
+    }
+    return d;
+};
+const totalDistance = (input) => {
     let total = 0;
     const waypoints = input.split('');
     let currentPositionInPattern = 0;
@@ -59,16 +68,14 @@ const maximize = (input) => {
     }, []);
 
     let distances = array.map(({ key, count }) => {
-        const indexInPattern = pattern.indexOf(key);
-        const currentIndexInPattern = pattern.indexOf(currentWaypoint);
-        let d = indexInPattern - currentIndexInPattern;
-        if (d <= 0) {
-            d += pattern.length;
-        }
-        return { key, count, distance: d };
+        return {
+            key,
+            count,
+            distance: distance(currentWaypoint, key, pattern),
+        };
     });
     distances.sort((a, b) => b.distance - a.distance);
-    while (distances.length > 0 && distances[0].count > 0) {
+    while (distances.length > 0) {
         currentWaypoint = distances[0].key;
         newPath.push(currentWaypoint);
         distances[0].count--;
@@ -76,16 +83,14 @@ const maximize = (input) => {
             distances = distances.slice(1);
         }
         distances = distances.map(({ key, count }) => {
-            const indexInPattern = pattern.indexOf(key);
-            const currentIndexInPattern = pattern.indexOf(currentWaypoint);
-            let d = indexInPattern - currentIndexInPattern;
-            if (d <= 0) {
-                d += pattern.length;
-            }
-            return { key, count, distance: d };
+            return {
+                key,
+                count,
+                distance: distance(currentWaypoint, key, pattern),
+            };
         });
         distances.sort((a, b) => b.distance - a.distance);
     }
 
-    return maxdistance(newPath.join(''));
+    return totalDistance(newPath.join(''));
 };
