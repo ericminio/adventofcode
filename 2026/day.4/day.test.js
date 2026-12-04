@@ -6,12 +6,13 @@ import { arrayOfCounts } from '../utils.js';
 describe('2026.4 puzzles', () => {
     const incoming = lines(new URL('./incoming.txt', import.meta.url));
     const example = lines(new URL('./example.txt', import.meta.url));
+    const example2 = lines(new URL('./example2.txt', import.meta.url));
 
     describe('What is the total number of required instructions?', () => {
         it('has a lead', () => {
             assert.equal(total(example), 16);
         });
-        it.skip('is solved', () => {
+        it('is solved', () => {
             assert.equal(total(incoming), 8119);
         });
         it('max length of incoming lines', () => {
@@ -27,6 +28,11 @@ describe('2026.4 puzzles', () => {
         it('unique lines in incoming', () => {
             const uniqueLines = new Set(incoming);
             assert.equal(uniqueLines.size, 1965);
+        });
+    });
+    describe('What is the fewest number of instructions required to reprint the single giant barcode?', () => {
+        it.skip('has a lead', () => {
+            assert.equal(required(example2.join('')), 16);
         });
     });
     describe('internals', () => {
@@ -83,53 +89,22 @@ describe('2026.4 puzzles', () => {
         });
 
         describe('permutations', () => {
-            // it('default to incoming value when there is no ?', () => {
-            //     assert.deepEqual(permutations('rgb'), ['rgb']);
-            // });
-            // it('are known for a single ?', () => {
-            //     assert.deepEqual(permutations('?'), [
-            //         'r',
-            //         'g',
-            //         'b',
-            //         'v',
-            //         'y',
-            //         'o',
-            //     ]);
-            // });
-            // it('are known for a single starting ?', () => {
-            //     assert.deepEqual(permutations('?v'), [
-            //         'rv',
-            //         'gv',
-            //         'bv',
-            //         'vv',
-            //         'yv',
-            //         'ov',
-            //     ]);
-            // });
-            // it('are known for a single ending ?', () => {
-            //     assert.deepEqual(permutations('v?'), [
-            //         'vr',
-            //         'vg',
-            //         'vb',
-            //         'vv',
-            //         'vy',
-            //         'vo',
-            //     ]);
-            // });
-            // it('are known for 2 ?', () => {
-            //     assert.deepEqual(permutations('??').length, 36);
-            // });
-            it('are known for 2 ?', () => {
-                assert.deepEqual(permutations('??').length, 36);
+            it('are known for 1 ?', () => {
+                assert.deepEqual(permutations('v?', ['v']), ['vv']);
             });
-            it('are known for ????????', () => {
-                assert.deepEqual(permutations('????????').length, 1679616);
+            it('are known for 2 ?', () => {
+                assert.deepEqual(permutations('rg??', ['r', 'g']), [
+                    'rgrr',
+                    'rgrg',
+                    'rggr',
+                    'rggg',
+                ]);
             });
         });
     });
 });
 
-const letters = ['r', 'g', 'b', 'v', 'y', 'o'];
+const univers = ['r', 'g', 'b', 'v', 'y', 'o'];
 
 const total = (lines) => {
     const cache = {};
@@ -146,7 +121,9 @@ const required = (line) => {
     if (array.length === 1) return 1;
     if (array.length === 2 && array.hasQuestionMark()) return 1;
 
-    const ps = permutations(line);
+    const letters = univers.filter((letter) => line.includes(letter));
+    const ps = permutations(line, letters);
+    // console.log(`${ps.length} permutations found`);
     const candidates = [];
     for (const p of ps) {
         const cs = [];
@@ -178,7 +155,7 @@ Array.prototype.hasQuestionMark = function () {
     return this.some((item) => item.key === '?');
 };
 
-const permutations = (line) => {
+const permutations = (line, letters) => {
     const all = [];
     const allIndexesOfQuestionMarks = [];
     for (let i = 0; i < line.length; i++) {
@@ -188,14 +165,14 @@ const permutations = (line) => {
     while (
         permutation.some(([_, letterIndex]) => letterIndex < letters.length - 1)
     ) {
-        all.push(permute(line, permutation));
-        permutation = nextPermutation(permutation);
+        all.push(permute(line, permutation, letters));
+        permutation = nextPermutation(permutation, letters);
     }
-    all.push(permute(line, permutation));
+    all.push(permute(line, permutation, letters));
     return all;
 };
 
-const permute = (line, permutation) => {
+const permute = (line, permutation, letters) => {
     let permuted = line;
     for (let i = 0; i < permutation.length; i++) {
         const [index, letterIndex] = permutation[i];
@@ -207,7 +184,7 @@ const permute = (line, permutation) => {
     return permuted;
 };
 
-const nextPermutation = (permutation) => {
+const nextPermutation = (permutation, letters) => {
     for (let i = permutation.length - 1; i >= 0; i--) {
         if (permutation[i][1] < letters.length - 1) {
             permutation[i][1]++;
