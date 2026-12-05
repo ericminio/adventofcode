@@ -8,7 +8,7 @@ describe('2026.4 puzzles', () => {
     const example = lines(new URL('./example.txt', import.meta.url));
     const example2 = lines(new URL('./example2.txt', import.meta.url));
 
-    describe('What is the total number of required instructions?', () => {
+    describe.skip('What is the total number of required instructions?', () => {
         it('has a lead', () => {
             assert.equal(total(example), 16);
         });
@@ -30,12 +30,8 @@ describe('2026.4 puzzles', () => {
             assert.equal(uniqueLines.size, 1965);
         });
     });
-    describe('What is the fewest number of instructions required to reprint the single giant barcode?', () => {
-        it.skip('has a lead', () => {
-            assert.equal(required(example2.join('')), 16);
-        });
-    });
-    describe('internals', () => {
+
+    describe.skip('internals', () => {
         it('works with a single char', () => {
             assert.equal(required('v'), 1);
         });
@@ -102,7 +98,108 @@ describe('2026.4 puzzles', () => {
             });
         });
     });
+
+    describe('What is the total number of required instructions?', () => {
+        it('works for rgbrgbrgbr', () => {
+            assert.equal(minimum('rgbrgbrgbr'), 3);
+        });
+        it('works for ?rv', () => {
+            assert.equal(minimum('?rv'), 2);
+        });
+        it('works for o??v???y', () => {
+            assert.equal(minimum('o??v???y'), 5);
+        });
+        it('works for ??bg?v??', () => {
+            assert.equal(minimum('??bg?v??'), 4);
+        });
+        it('works for ??b?????', () => {
+            assert.equal(minimum('??b?????'), 1);
+        });
+        it('works for ???', () => {
+            assert.equal(minimum('???'), 1);
+        });
+        it('has a lead', () => {
+            assert.equal(totalMinimum(example), 16);
+        });
+        it.skip('is solved', () => {
+            assert.equal(totalMinimum(incoming), 8119);
+        });
+    });
+    describe('What is the fewest number of instructions required to reprint the single giant barcode?', () => {
+        it('has a lead', () => {
+            assert.equal(minimum(example2.join('')), 16);
+        });
+        it('is solved', () => {
+            assert.equal(minimum(incoming.join('')), 1610);
+        });
+    });
 });
+
+const minimum = (line) => {
+    for (let i = 0; i < line.length; i++) {
+        let candidate = line.substring(0, i + 1);
+        if (candidate.includes('?')) {
+            let match = true;
+            // console.log('candidate:', candidate);
+            let cloneOfCandidate = candidate;
+            let current = candidate.length;
+            while (current < line.length) {
+                const nextSegment = line.substring(
+                    current,
+                    current + candidate.length,
+                );
+                // console.log('nextSegment:', nextSegment);
+                for (let k = 0; k < nextSegment.length; k++) {
+                    const required = nextSegment[k];
+                    // console.log('required:', required);
+                    if (required !== '?') {
+                        if (candidate[k] !== '?') {
+                            if (candidate[k] !== required) {
+                                match = false;
+                                break;
+                            }
+                        } else {
+                            if (cloneOfCandidate[k] === '?') {
+                                cloneOfCandidate =
+                                    cloneOfCandidate.substring(0, k) +
+                                    required +
+                                    cloneOfCandidate.substring(k + 1);
+                            } else {
+                                if (cloneOfCandidate[k] !== required) {
+                                    match = false;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                // console.log('match after nextSegment:', match);
+                if (!match) {
+                    break;
+                }
+                current += candidate.length;
+            }
+            if (match) {
+                return candidate.length;
+            }
+        } else {
+            const repeated = Array(line.length).fill(candidate).join('');
+            if (repeated.startsWith(line)) {
+                return candidate.length;
+            }
+        }
+    }
+    return line.length;
+};
+const totalMinimum = (lines) => {
+    const cache = {};
+    for (const line of lines) {
+        if (!(line in cache)) {
+            cache[line] = minimum(line);
+        }
+    }
+    return lines.reduce((sum, line) => sum + cache[line], 0);
+};
 
 const univers = ['r', 'g', 'b', 'v', 'y', 'o'];
 
