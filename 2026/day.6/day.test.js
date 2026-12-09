@@ -111,43 +111,29 @@ describe('2026.6 puzzles', () => {
 });
 
 const computePositions = (connections) => {
-    let x = 0;
-    let y = 0;
     let positions = [];
     const corners = Object.keys(connections).filter(
         (key) => connections[key].length === 2,
     );
     let corner = Number(corners[0]);
-    let cornerPosition = { x, y, node: corner };
+    let cornerPosition = { x: 0, y: 0, node: corner };
     positions.push(cornerPosition);
 
     let previousNeighbors = [];
-    let neighbors = connections[corner];
-    let candidates = neighbors.map((neighbor) => connections[neighbor]).flat();
-    let fourth = candidates.find(
-        (candidate) =>
-            candidate !== corner &&
-            connections[candidate].includes(neighbors[0]) &&
-            connections[candidate].includes(neighbors[1]),
-    );
-    let fourthPosition = {
-        x: cornerPosition.x + 1,
-        y: cornerPosition.y + 1,
-        node: fourth,
-    };
-    positions.push(fourthPosition);
-    previousNeighbors = neighbors;
-
+    let fourth = corner;
+    let fourthPosition = cornerPosition;
     while (true) {
         corner = fourth;
         cornerPosition = fourthPosition;
-        neighbors = connections[corner].filter(
+        const neighbors = connections[corner].filter(
             (n) => !previousNeighbors.includes(n),
         );
         if (neighbors.length === 0) {
             break;
         }
-        candidates = neighbors.map((neighbor) => connections[neighbor]).flat();
+        const candidates = neighbors
+            .map((neighbor) => connections[neighbor])
+            .flat();
         fourth = candidates.find(
             (candidate) =>
                 candidate !== corner &&
