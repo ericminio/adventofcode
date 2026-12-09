@@ -3,21 +3,22 @@ import { describe, it } from 'node:test';
 import { lines } from '../../support/index.js';
 
 describe('2026.5 puzzles', () => {
-    const incoming = lines(new URL('./incoming.txt', import.meta.url));
-    const example = lines(new URL('./example.txt', import.meta.url));
+    const incoming = lines(new URL('./incoming.txt', import.meta.url))[0].split(
+        ' ',
+    );
+    const example = lines(new URL('./example.txt', import.meta.url))[0].split(
+        ' ',
+    );
 
     describe('What is the sum of every number reachable in at most three button presses?', () => {
         it('can extract arrangements of 1 among 1', () => {
-            const all = arrangements(1, [1]);
-            assert.deepEqual(all, [[1]]);
+            assert.deepEqual(arrangements(1, [1]), [[1]]);
         });
         it('can extract arrangements of 1 among 2', () => {
-            const all = arrangements(1, [1, 2]);
-            assert.deepEqual(all, [[1], [2]]);
+            assert.deepEqual(arrangements(1, [1, 2]), [[1], [2]]);
         });
         it('can extract arrangements of 2 among 2', () => {
-            const all = arrangements(2, [1, 2]);
-            assert.deepEqual(all, [
+            assert.deepEqual(arrangements(2, [1, 2]), [
                 [1, 1],
                 [1, 2],
                 [2, 1],
@@ -77,34 +78,85 @@ describe('2026.5 puzzles', () => {
         });
 
         it('has a lead', () => {
-            const sum = numbers(example).reduce((acc, num) => acc + num, 0);
-            assert.equal(sum, 4268);
+            assert.equal(partOne(example), 4268);
         });
         it('is solved', () => {
-            const sum = numbers(incoming).reduce((acc, num) => acc + num, 0);
-            assert.equal(sum, 29224);
+            assert.equal(partOne(incoming), 29224);
+        });
+    });
+
+    describe('What is the sum of every number reachable in any number of button presses?', () => {
+        it('does not go beyond 4 digits', () => {
+            assert.equal(safeTake('[*2]', 4096), 8192);
+            assert.equal(safeTake('[*2]', 8192), 8192);
+        });
+        it('max', () => {
+            const n = 9999;
+            assert.equal(0.5 * (n * (n + 1)), 49995000);
+        });
+        it('has a lead', () => {
+            assert.equal(partTwo(example), 35332647);
+        });
+        it('is solved', () => {
+            assert.equal(partTwo(incoming), 38184659);
         });
     });
 });
 
-const numbers = (example) => {
-    const commands = example[0].split(' ');
-    const a = Array(commands.length)
-        .fill(0)
-        .map((_, index) => index);
-    const all = arrangements(3, a);
-    const result = [];
-    for (const arrangement of all) {
-        const selectedCommands = arrangement.map((index) => commands[index]);
-        let current = 0;
-        for (const command of selectedCommands) {
-            current = take(command, current);
+const partTwo = (commands) => {
+    let numbersTotal = 0;
+    const numbers = Array(10000).fill(undefined);
+    numbers[0] = true;
+    let starts = [0];
+    let nextStarts = [];
+    while (starts.length > 0) {
+        nextStarts = [];
+        for (const start of starts) {
+            for (const command of commands) {
+                const next = safeTake(command, start);
+                if (!numbers[next]) {
+                    numbers[next] = true;
+                    nextStarts.push(next);
+                    numbersTotal += next;
+                }
+            }
         }
-        if (!result.includes(current)) {
-            result.push(current);
+        starts = nextStarts;
+    }
+    return numbersTotal;
+};
+
+const partOne = (commands) => {
+    const values = numbers(commands, 3, 0);
+    return values.reduce((acc, num) => acc + num, 0);
+};
+
+const numbers = (commands, keyCount, start) => {
+    const result = [];
+    const all = arrangements(keyCount, commands);
+    for (const selectedCommands of all) {
+        const value = enterCommands(selectedCommands, start);
+        if (!result.includes(value)) {
+            result.push(value);
         }
     }
     return result;
+};
+
+const enterCommands = (commands, start) => {
+    let current = start;
+    for (const command of commands) {
+        current = safeTake(command, current);
+    }
+    return current;
+};
+
+const safeTake = (incoming, current) => {
+    const next = take(incoming, current);
+    if (next.toString().length <= 4) {
+        return next;
+    }
+    return current;
 };
 
 const take = (incoming, current) => {
